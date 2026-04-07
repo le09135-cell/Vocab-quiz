@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Security Vocabulary Quiz</title>
+<style>
+    :root {
+        --primary: #2563eb;
+        --success: #16a34a;
+        --error: #dc2626;
+        --bg: #f8fafc;
+        --card: #ffffff;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        color: #1e293b;
+        line-height: 1.6;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .container {
+        max-width: 800px;
+        width: 100%;
+        background: var(--card);
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    }
+
+    h1 { text-align: center; color: var(--primary); margin-bottom: 10px; }
+    .instructions { text-align: center; color: #64748b; margin-bottom: 30px; }
+
+    .word-bank {
+        background: #eff6ff;
+        padding: 15px;
+        border: 2px dashed var(--primary);
+        border-radius: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 30px;
+    }
+
+    .word {
+        background: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 0.95em;
+        color: var(--primary);
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        cursor: grab;
+    }
+
+    .question {
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .question label { display: block; margin-bottom: 10px; font-weight: 500; }
+
+    .blank {
+        display: inline-block;
+        min-width: 120px;
+        border-bottom: 2px solid #cbd5e1;
+        margin-left: 5px;
+        margin-right: 5px;
+        padding: 4px 6px;
+        text-align: center;
+    }
+
+    .blank.over {
+        border-color: var(--primary);
+        background-color: #dbeafe;
+    }
+
+    .feedback {
+        margin-top: 8px;
+        font-weight: bold;
+        display: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 15px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        margin-top: 10px;
+    }
+
+    button:hover { opacity: 0.9; }
+
+    #result {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 1.2em;
+        font-weight: bold;
+        padding: 20px;
+        border-radius: 8px;
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>IT Vocabulary Quiz</h1>
+    <p class="instructions">Drag the correct word from the word bank into the blank spaces.</p>
+
+    <div class="word-bank" id="word-bank"></div>
+
+    <div id="quiz-form"></div>
+
+    <button onclick="checkAnswers()">Submit Quiz</button>
+    <button onclick="resetQuiz()">Reset Quiz</button>
+    <div id="result"></div>
+</div>
+
+<script>
+const words = ["security","hacked","vulnerabilities","sure-fire","exploiting","outweigh","bypassed","fundamental","breaches","data"];
+
+const questions = [
+    { q: "The company's database was ___ because the administrator forgot to update the firewall.", a: "hacked" },
+    { q: "Even the most advanced software has hidden ___ that developers must constantly patch.", a: "vulnerabilities" },
+    { q: "A ___ understanding of how the internet works is essential for a career in IT.", a: "fundamental" },
+    { q: "Many people believe the benefits of social media ___ the privacy risks.", a: "outweigh" },
+    { q: "The bank hired experts to test their ___ protocols against cyberattacks.", a: "security" },
+    { q: "Most hackers succeed by ___ human error, like clicking on bad links.", a: "exploiting" },
+    { q: "To get into the building, the intruder ___ the front desk by using a side window.", a: "bypassed" },
+    { q: "Scientists use supercomputers to analyze massive amounts of ___ from space.", a: "data" },
+    { q: "There is no ___ way to prevent all cybercrime, but strong passwords help.", a: "sure-fire" },
+    { q: "Recent security ___ have led to millions of passwords being leaked.", a: "breaches" }
+];
+
+const wordBank = document.getElementById('word-bank');
+const quizForm = document.getElementById('quiz-form');
+
+// Populate word bank
+words.forEach(word => {
+    const span = document.createElement('span');
+    span.className = 'word';
+    span.draggable = true;
+    span.textContent = word;
+    span.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text', word);
+    });
+    wordBank.appendChild(span);
+});
+
+// Populate questions
+questions.forEach((item, index) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `
+        <label>${index + 1}. ${item.q.replace("___", `<span class="blank" id="blank${index}" ondragover="allowDrop(event)" ondrop="drop(event)"></span>`)}</label>
+        <div id="f${index}" class="feedback"></div>
+    `;
+    quizForm.appendChild(div);
+});
+
+// Drag & Drop
+function allowDrop(ev) {
+    ev.preventDefault();
+    ev.target.classList.add('over');
+}
+function drop(ev) {
+    ev.preventDefault();
+    const data = ev.dataTransfer.getData('text');
+    ev.target.textContent = data;
+    ev.target.classList.remove('over');
+}
+
+// Check answers
+function checkAnswers() {
+    let score = 0;
+    questions.forEach((item, index) => {
+        const blank = document.getElementById(`blank${index}`);
+        const feedback = document.getElementById(`f${index}`);
+        const answer = blank.textContent.trim().toLowerCase();
+        if (answer === item.a) {
+            score++;
+            feedback.textContent = "✓ Correct!";
+            feedback.style.color = "var(--success)";
+        } else {
+            feedback.textContent = `✗ Incorrect. The answer is: ${item.a}`;
+            feedback.style.color = "var(--error)";
+        }
+        feedback.style.display = "block";
+    });
+
+    const resultDiv = document.getElementById('result');
+    resultDiv.textContent = `You scored ${score} out of ${questions.length}!`;
+    resultDiv.style.display = "block";
+    resultDiv.style.backgroundColor = score > 7 ? "#dcfce7" : "#fee2e2";
+    resultDiv.style.color = score > 7 ? "var(--success)" : "var(--error)";
+    window.scrollTo(0, document.body.scrollHeight);
+}
+
+// Reset quiz
+function resetQuiz() {
+    questions.forEach((item, index) => {
+        const blank = document.getElementById(`blank${index}`);
+        const feedback = document.getElementById(`f${index}`);
+        blank.textContent = "";
+        feedback.style.display = "none";
+    });
+    const resultDiv = document.getElementById('result');
+    resultDiv.style.display = "none";
+}
+</script>
+
+</body>
+</html>
